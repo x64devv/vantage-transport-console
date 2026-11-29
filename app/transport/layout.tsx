@@ -17,23 +17,27 @@ const W = 1600;
 const H = DEMO_BAR ? 1000 : 963;
 
 export default function TransportLayout({ children }: { children: React.ReactNode }) {
-  /* ⚠ Fit to the window (28 Nov): the page must never scroll in front of the
-     room. The 1600 × H working area is scaled down as one piece, so the drawn
-     densities keep their proportions; it is never scaled above full size.
-     Same approach as the dispatch tablet. Leaflet 1.9 reads the ancestor scale,
-     so map clicks still land. */
+  /* ⚠ Fit to the window's WIDTH only (29 Nov). The 28 Nov version also fitted
+     the height so the page never scrolled — but on a 1366 × 768 laptop that
+     shrank the console to ~0.7 and its 10–12px captions to ~7–8px, unreadable
+     from the back of a room. Wyne's call: text size wins over "no scrolling".
+     The 1600-wide working area is scaled down as one piece only when the window
+     is narrower than it (never above full size), and a short window scrolls
+     down instead of shrinking. Leaflet 1.9 reads the ancestor scale, so map
+     clicks still land. clientWidth, not innerWidth: a vertical scrollbar must
+     not push the page into a sideways scroll. */
   const [scale, setScale] = useState(1);
   useEffect(() => {
-    const fit = () => setScale(Math.min(1, window.innerWidth / W, window.innerHeight / H));
+    const fit = () => setScale(Math.min(1, document.documentElement.clientWidth / W));
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
 
   return (
-    <div style={{ height: '100vh', overflow: 'hidden', display: 'grid', placeItems: 'center', padding: 0 }}>
+    <div style={{ minHeight: '100vh', overflowX: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
       <ConsoleProvider>
-        <div style={{ width: W * scale, height: H * scale }}>
+        <div style={{ width: W * scale, height: H * scale, flex: 'none' }}>
         <div
           style={{
             transform: `scale(${scale})`,
